@@ -22,7 +22,7 @@ FastML/
 │   ├── offline_algorithms_basic/
 │   ├── hls4ml_introduction/
 │   └── hls4ml_dnn_basic/
-├── pynq_z1_dma_2026_2/      # working add-five communication example
+├── pynq_z1_dma/      # working add-five communication example
 └── pynq_z1_dnn_deploy/     # DNN wrapper, builds, vectors, board notebook
 ```
 
