@@ -13,24 +13,27 @@ This confirms deployment consistency, not equivalence to the original floating-p
 ```text
 FastML/
 ├── notebook/
-│   ├── open_data_tutorial.ipynb
-│   ├── input_variables_build.ipynb
-│   ├── offline_algorithms_basic.ipynb
-│   └── hls4ml_dnn_basic.ipynb
+│   ├── Prerequisite_PartI_OpenData_Tutorial.ipynb
+│   ├── Prerequisite_PartII_Input_Variables.ipynb
+│   ├── FastML_Tutorial_PartI_Offline_Algorithms.ipynb
+│   ├── FastML_Tutorial_PartII_hls4ml_Intro.ipynb
+│   └── FastML_Tutorial_PartIII_hls4ml_DNN.ipynb
 ├── outputs/
 │   ├── offline_algorithms_basic/
+│   ├── hls4ml_introduction/
 │   └── hls4ml_dnn_basic/
 ├── pynq_z1_dma_2026_2/      # working add-five communication example
-└── pynq_z1_dnn_2026_2/     # DNN wrapper, builds, vectors, board notebook
+└── pynq_z1_dnn_deploy/     # DNN wrapper, builds, vectors, board notebook
 ```
 
 ## 1. Input data and features
 
-Original input on the Mac:
+Original input on the instructor's Mac:
 
 ```text
 /Users/adminbingxuanliu/Work/SALTOpenData/data/mc-flavtag-ttbar-small.h5
 ```
+You may download it via the CERN opendata portal:https://opendata.cern.ch/record/93940
 
 The file contains jet records, up to 40 tracks per jet, truth hadrons, and event records. Model training uses reconstructed features; truth information supplies the flavour target only. Existing GN2/DL1d outputs are not training features.
 
@@ -65,9 +68,11 @@ Jet phi is omitted. Signed IP values retain their signs. Feature order is stored
 
 ## 2. Explore and train offline
 
-Run `input_variables_build.ipynb` to compare normalized b/c/light distributions and numerical summaries. It shares the training notebook's feature definitions. Its default plot range omits distribution tails only for display and reports the omitted fractions.
+Start with [Prerequisite_PartI_OpenData_Tutorial.ipynb](notebook/Prerequisite_PartI_OpenData_Tutorial.ipynb) to explore the input data.
 
-Run `offline_algorithms_basic.ipynb` to train:
+Run [Prerequisite_PartII_Input_Variables.ipynb](notebook/Prerequisite_PartII_Input_Variables.ipynb) to compare normalized b/c/light distributions and numerical summaries. It shares the training notebook's feature definitions. Its default plot range omits distribution tails only for display and reports the omitted fractions.
+
+Run [FastML_Tutorial_PartI_Offline_Algorithms.ipynb](notebook/FastML_Tutorial_PartI_Offline_Algorithms.ipynb) to train the two classifiers.
 
 - BDT: scikit-learn gradient boosting, 100 trees, maximum depth 3.
 - DNN: PyTorch, `21 → 32 → 16 → 1`, ReLU hidden activations, logit output.
@@ -123,7 +128,13 @@ The user-confirmed Linux setup is Ubuntu 26.04 with AMD 2026.2. This workflow's 
 
 ## 4. Generate and check hls4ml C++
 
-On Linux, open `notebook/hls4ml_dnn_basic.ipynb`, select the FastML kernel, and update `PROJECT` to the Linux project directory.
+### Part II · Learn hls4ml with a small network
+
+Open [FastML_Tutorial_PartII_hls4ml_Intro.ipynb](notebook/FastML_Tutorial_PartII_hls4ml_Intro.ipynb) on macOS or Linux. Follow one neuron and a 4 → 3 → 1 network from PyTorch to generated C++, then compare fixed-point precision and reuse factors. This notebook uses hand-assigned weights and needs no dataset or board. It writes its examples to `outputs/hls4ml_introduction/`.
+
+### Part III · Convert the trained jet classifier
+
+On Linux, open [FastML_Tutorial_PartIII_hls4ml_DNN.ipynb](notebook/FastML_Tutorial_PartIII_hls4ml_DNN.ipynb), select the FastML kernel, and update `PROJECT` to the Linux project directory.
 
 Start with:
 
@@ -159,10 +170,10 @@ Inspect prediction differences and task performance before deployment. Use valid
 
 ## 6. Prepare the DNN deployment package
 
-Copy `pynq_z1_dnn_2026_2/` alongside `outputs/` on Linux, then:
+Copy `pynq_z1_dnn_deploy/` alongside `outputs/` on Linux, then:
 
 ```bash
-cd /your/path/to/FastML/pynq_z1_dnn_2026_2
+cd /your/path/to/FastML/pynq_z1_dnn_deploy
 python prepare.py
 ```
 
@@ -283,11 +294,11 @@ dnn_stream_z1.bit
 dnn_stream_z1.hwh
 inputs.npz
 golden_bits.txt
-pynq_z1_dnn_test.ipynb
+pynq_z1_dnn_deploy.ipynb
 ```
 
 The first two come from `overlay/`, the vectors from `vectors/`, and the
-notebook from the deployment directory. Run the notebook ON THE BOARD,
+notebook from [pynq_z1_dnn_deploy/](pynq_z1_dnn_deploy/pynq_z1_dnn_deploy.ipynb). Run the notebook ON THE BOARD,
 not in the desktop Jupyter server.
 
 The notebook supports modern `pynq.allocate` and the older `Xlnk.cma_array`
